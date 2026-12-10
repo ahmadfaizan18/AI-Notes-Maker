@@ -1,4 +1,6 @@
 const Note = require("../models/noteModel");
+const Tag = require("../models/tagModel");
+
 const isValidId = (id) => {
   return Number.isInteger(Number(id)) && Number(id) > 0;
 };
@@ -58,7 +60,7 @@ const getNoteByID = async (req, res) => {
 
 const createNote = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, categoryID } = req.body;
 
     if (
       typeof title !== "string" ||
@@ -71,8 +73,24 @@ const createNote = async (req, res) => {
         message: "Title and content are required",
       });
     }
+    if (
+      categoryID !== undefined &&
+      categoryID !== null &&
+      !isValidId(categoryID)
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid category ID!",
+      });
+    }
 
-    const note = await Note.createNote(title, content);
+    const categoryId = categoryID ?? null;
+
+    const note = await Note.createNote(
+      title.trim(),
+      content.trim(),
+      categoryId,
+    );
 
     res.status(201).json({
       status: "success",
@@ -82,7 +100,12 @@ const createNote = async (req, res) => {
     });
   } catch (err) {
     console.log(err);
-
+    if (err.code === "23503") {
+      return res.status(409).json({
+        status: "error",
+        message: "Category doesn't exist",
+      });
+    }
     res.status(500).json({
       status: "error",
       message: "Failed to create note",
@@ -170,10 +193,129 @@ const deleteNote = async (req, res) => {
   }
 };
 
+const addTagsToNote = async (req, res) => {
+  try {
+    // Validate note ID
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid note ID!",
+      });
+    }
+
+    const noteID = Number(req.params.id);
+    const { tagIds } = req.body;
+
+    // Validate tagIds
+    if (
+      !Array.isArray(tagIds) ||
+      tagIds.length === 0 ||
+      !tagIds.every(isValidId)
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "tagIds must be a non-empty array of valid IDs",
+      });
+    }
+
+    // Check whether note exists
+    const existingNote = await Note.getNoteByID(noteID);
+
+    if (existingNote.length === 0) {
+      return res.status(404).json({
+        status: "error",
+        message: `No Note with id:${noteID} exists`,
+      });
+    }
+
+    const addedTags = await Note.addTagsToNote(noteID, tagIds);
+
+    res.status(200).json({
+      status: "success",
+      message: "Tags associated with note successfully",
+      data: {
+        addedTags,
+      },
+    });
+  } catch (err) {
+    console.log(err);
+
+    if (err.code === "23503") {
+      return res.status(404).json({
+        status: "error",
+        message: "One or more tag IDs do not exist",
+      });
+    }
+
+    res.status(500).json({
+      status: "error",
+      message: "Failed to associate tags with note",
+    });
+  }
+};
+
+const removeTagFromNote = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id) || !isValidId(req.params.tagId)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid note ID or tag ID!",
+      });
+    }
+
+    const noteID = Number(req.params.id);
+    const tagID = Number(req.params.tagId);
+
+    const existingNote = await Note.getNoteByID(noteID);
+
+    if (existingNote.length === 0) {
+      return res.status(404).json({
+        status: "error",
+        message: `No Note with id:${noteID} exists`,
+      });
+    }
+
+    const existingTag = await Tag.getTagByID(tagID);
+
+    if (!existingTag) {
+      return res.status(404).json({
+        status: "error",
+        message: `No Tag with id:${tagID} exists`,
+      });
+    }
+
+    const removedTag = await Note.removeTagFromNote(noteID, tagID);
+
+    if (!removedTag) {
+      return res.status(404).json({
+        status: "error",
+        message: "This tag is not associated with the note",
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      message: "Tag removed from note successfully",
+      data: {
+        removedTag,
+      },
+    });
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      status: "error",
+      message: "Failed to remove tag from note",
+    });
+  }
+};
+
 module.exports = {
   getAllNotes,
   getNoteByID,
   createNote,
   updateNote,
   deleteNote,
+  addTagsToNote,
+  removeTagFromNote
 };

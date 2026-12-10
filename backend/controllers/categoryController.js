@@ -65,8 +65,8 @@ const createCategory = async (req, res) => {
         message: "Category is required",
       });
     }
-    const trimmedName = name.trim();
-    const category = await Category.createCategory(trimmedName);
+
+    const category = await Category.createCategory(name.trim());
 
     res.status(201).json({
       status: "success",
@@ -107,8 +107,8 @@ const updateCategory = async (req, res) => {
         message: "Category must be a non-empty string",
       });
     }
-    const trimmedName = name.trim();
-    const category = await Category.updateCategory(id, trimmedName);
+
+    const category = await Category.updateCategory(id, name.trim());
 
     if (!category) {
       return res.status(404).json({

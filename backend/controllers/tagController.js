@@ -67,8 +67,7 @@ const createTag = async (req, res) => {
         message: "Tag is required",
       });
     }
-    const trimmedName=name.trim()
-    const tag = await Tag.createTag(trimmedName);
+    const tag = await Tag.createTag(name.trim());
 
     res.status(201).json({
       status: "success",
@@ -110,8 +109,7 @@ const updateTag = async (req, res) => {
       });
     }
 
-    const trimmedName=name.trim()
-    const tag = await Tag.updateTag(id, trimmedName);
+    const tag = await Tag.updateTag(id, name.trim());
 
     if (!tag) {
       return res.status(404).json({
