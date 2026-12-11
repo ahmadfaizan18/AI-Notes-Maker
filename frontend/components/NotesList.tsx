@@ -1,22 +1,17 @@
-import type { Note } from "../types/Note";
+import { useNotesStore } from "../src/stores/useNotesStore";
 import { useState } from "react";
+import type { Note } from "../types/Note";
 import "./NotesList.css";
-
 interface NotesListProps {
   notes: Note[];
-  onNoteDeleted: (id: number) => void;
-  deletingId: number | null;
-  onNoteEdit: (id: number, title: string, content: string) => Promise<Note>;
-  deleteError: string | null;
 }
 
-const NotesList = ({
-  notes,
-  onNoteDeleted,
-  deletingId,
-  onNoteEdit,
-  deleteError,
-}: NotesListProps) => {
+const NotesList = ({ notes }: NotesListProps) => {
+  const onNoteDeleted = useNotesStore((state) => state.removeNote);
+  const deletingId = useNotesStore((state) => state.deletingId);
+  const onNoteEdit = useNotesStore((state) => state.editNote);
+  const deleteError = useNotesStore((state) => state.deleteError);
+
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
@@ -30,7 +25,6 @@ const NotesList = ({
     setEditContent(note.content);
   };
   const handleSave = async (note: Note) => {
-    
     setSavingNoteId(note.id);
     setEditError(null);
 
@@ -73,10 +67,14 @@ const NotesList = ({
               >
                 {savingNoteId === note.id ? "Saving..." : "Save"}
               </button>
-              <button onClick={()=>{
-                setEditingNoteId(null)
-                setEditError(null)
-              }}>Cancel</button>
+              <button
+                onClick={() => {
+                  setEditingNoteId(null);
+                  setEditError(null);
+                }}
+              >
+                Cancel
+              </button>
               {editError && <p className="edit-error">{editError}</p>}
             </>
           ) : (

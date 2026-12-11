@@ -13,10 +13,10 @@ export default function App() {
   const loading = useNotesStore((state) => state.loading);
   const error = useNotesStore((state) => state.error);
   const createNote = useNotesStore((state) => state.createNote);
-  const editNote = useNotesStore((state) => state.editNote);
-  const removeNote = useNotesStore((state) => state.removeNote);
-  const deletingId = useNotesStore((state) => state.deletingId);
-  const deleteError = useNotesStore((state) => state.deleteError);
+  // const editNote = useNotesStore((state) => state.editNote);
+  // const removeNote = useNotesStore((state) => state.removeNote);
+  // const deletingId = useNotesStore((state) => state.deletingId);
+  // const deleteError = useNotesStore((state) => state.deleteError);
   const fetchNotes = useNotesStore((state) => state.fetchNotes);
 
   useEffect(() => {
@@ -54,17 +54,17 @@ export default function App() {
     setShowNotes((prev) => !prev);
   };
 
-  const handleDeleteANote = async (id: number) => {
-    await removeNote(id);
-  };
+  // const handleDeleteANote = async (id: number) => {
+  //   await removeNote(id);
+  // };
 
-  const handleEditANote = async (
-    id: number,
-    title: string,
-    content: string,
-  ) => {
-    return editNote(id, title, content);
-  };
+  // const handleEditANote = async (
+  //   id: number,
+  //   title: string,
+  //   content: string,
+  // ) => {
+  //   return editNote(id, title, content);
+  // };
 
   const showCreateNoteFunc = () => {
     setShowCreateNote((prev) => !prev);
@@ -94,10 +94,6 @@ export default function App() {
             <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
             <NotesList
               notes={sortedNotes}
-              onNoteDeleted={handleDeleteANote}
-              deletingId={deletingId}
-              onNoteEdit={handleEditANote}
-              deleteError={deleteError}
             />
           </div>
         )}
@@ -107,11 +103,6 @@ export default function App() {
         </button>
         {showSearch ? (
           <SearchNotes
-            notes={notes}
-            onNoteDeleted={handleDeleteANote}
-            deletingId={deletingId}
-            onNoteEdit={handleEditANote}
-            deleteError={deleteError}
             onClose={() => setShowSearch(false)}
           />
         ) : (

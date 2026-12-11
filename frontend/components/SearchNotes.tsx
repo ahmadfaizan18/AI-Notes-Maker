@@ -1,26 +1,19 @@
-import type { Note } from "../types/Note";
+import { useNotesStore } from "../src/stores/useNotesStore";
 import sortNotes from "../src/utils/sortNotes";
 import { useState, useMemo } from "react";
 import NotesList from "./NotesList";
 import SortDropdown from "./SortDropdown";
 
 interface SearchNotesProps {
-  notes: Note[];
-  onNoteDeleted: (id: number) => void;
-  deletingId: number | null;
-  onNoteEdit: (id: number, title: string, content: string) => Promise<Note>;
-  deleteError: string | null;
   onClose: () => void;
 }
 
-export default function SearchNotes({
-  notes,
-  onNoteDeleted,
-  deletingId,
-  onNoteEdit,
-  deleteError,
-  onClose,
-}: SearchNotesProps) {
+export default function SearchNotes({ onClose }: SearchNotesProps) {
+  const notes = useNotesStore((state) => state.notes);
+  // const onNoteDeleted = useNotesStore((state) => state.removeNote);
+  // const deletingId = useNotesStore((state) => state.deletingId);
+  // const onNoteEdit = useNotesStore((state) => state.editNote);
+  // const deleteError = useNotesStore((state) => state.deleteError);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchSortOrder, setSearchSortOrder] = useState<
     "newest" | "oldest" | "updated"
@@ -64,10 +57,6 @@ export default function SearchNotes({
           {searchedNotes.length > 0 ? (
             <NotesList
               notes={searchedNotes}
-              onNoteDeleted={onNoteDeleted}
-              deletingId={deletingId}
-              onNoteEdit={onNoteEdit}
-              deleteError={deleteError}
             />
           ) : (
             <p className="no-search-results">No Matching Results Found</p>
