@@ -1,23 +1,27 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import CreateNote from "../components/CreateNote.tsx";
 import NotesList from "../components/NotesList";
 import SortDropdown from "../components/SortDropdown.tsx";
 import sortNotes from "./utils/sortNotes";
 import "./App.css";
 import SearchNotes from "../components/SearchNotes";
-import useNotes from "./hooks/useNotes";
+import { useNotesStore } from "./stores/useNotesStore";
+import Navbar from "../components/Navbar.tsx";
 
 export default function App() {
-  const {
-    notes,
-    loading,
-    error,
-    createNote,
-    editNote,
-    removeNote,
-    deletingId,
-    deleteError,
-  } = useNotes();
+  const notes = useNotesStore((state) => state.notes);
+  const loading = useNotesStore((state) => state.loading);
+  const error = useNotesStore((state) => state.error);
+  const createNote = useNotesStore((state) => state.createNote);
+  const editNote = useNotesStore((state) => state.editNote);
+  const removeNote = useNotesStore((state) => state.removeNote);
+  const deletingId = useNotesStore((state) => state.deletingId);
+  const deleteError = useNotesStore((state) => state.deleteError);
+  const fetchNotes = useNotesStore((state) => state.fetchNotes);
+
+  useEffect(() => {
+    void fetchNotes();
+  }, [fetchNotes]);
   const [showNotes, setShowNotes] = useState(false);
   const [showCreateNote, setShowCreateNote] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -68,7 +72,7 @@ export default function App() {
 
   return (
     <>
-      <h1 className="main-title">AI Notes Maker</h1>
+      <Navbar onSearchClick={() => setShowSearch((prev) => !prev)} />
 
       {loading && <p>Loading notes...</p>}
       {error && <p className="fetch-error">{error}</p>}
@@ -80,9 +84,9 @@ export default function App() {
             onCancel={showCreateNoteFunc}
           />
         ) : (
-            <button className="create-note-btn" onClick={showCreateNoteFunc}>
-              Create A Note!
-            </button>
+          <button className="create-note-btn" onClick={showCreateNoteFunc}>
+            Create A Note!
+          </button>
         )}
         {savedMessage && <p className="success-message">{savedMessage}</p>}
         {showNotes && (

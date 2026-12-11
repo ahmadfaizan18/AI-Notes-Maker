@@ -6,7 +6,7 @@ interface NotesListProps {
   notes: Note[];
   onNoteDeleted: (id: number) => void;
   deletingId: number | null;
-  onNoteEdit: (id: number, title: string, content: string) => Promise<void>;
+  onNoteEdit: (id: number, title: string, content: string) => Promise<Note>;
   deleteError: string | null;
 }
 
