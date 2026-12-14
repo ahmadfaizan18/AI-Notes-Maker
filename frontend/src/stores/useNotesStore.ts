@@ -17,6 +17,8 @@ interface NotesStoreState {
   createNote: (title: string, content: string) => Promise<Note>;
   editNote: (id: number, title: string, content: string) => Promise<Note>;
   removeNote: (id: number) => Promise<void>;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
 }
 
 export const useNotesStore = create<NotesStoreState>((set) => ({
@@ -75,4 +77,6 @@ export const useNotesStore = create<NotesStoreState>((set) => ({
       set({ deletingId: null });
     }
   },
+  searchQuery: "",
+  setSearchQuery: (query) => set({ searchQuery: query }),
 }));

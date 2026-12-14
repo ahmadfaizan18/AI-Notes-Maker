@@ -1,68 +1,30 @@
 import { useNotesStore } from "../src/stores/useNotesStore";
-import sortNotes from "../src/utils/sortNotes";
-import { useState, useMemo } from "react";
-import NotesList from "./NotesList";
-import SortDropdown from "./SortDropdown";
 
-interface SearchNotesProps {
-  onClose: () => void;
-}
-
-export default function SearchNotes({ onClose }: SearchNotesProps) {
-  const notes = useNotesStore((state) => state.notes);
-  // const onNoteDeleted = useNotesStore((state) => state.removeNote);
-  // const deletingId = useNotesStore((state) => state.deletingId);
-  // const onNoteEdit = useNotesStore((state) => state.editNote);
-  // const deleteError = useNotesStore((state) => state.deleteError);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchSortOrder, setSearchSortOrder] = useState<
-    "newest" | "oldest" | "updated"
-  >("newest");
-  const searchedNotes = useMemo(() => {
-    const filterNotes = notes.filter(
-      (note) =>
-        note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        note.content.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-    return sortNotes(filterNotes, searchSortOrder);
-  }, [notes, searchQuery, searchSortOrder]);
+export default function SearchNotes() {
+  const searchQuery = useNotesStore((state) => state.searchQuery);
+  const setSearchQuery = useNotesStore((state) => state.setSearchQuery);
   return (
     <>
-      <div className="search-container">
+      <div className="relative w-full">
         <input
+          className="box-border w-full rounded-full border border-solid border-[#a6a6a6] bg-[#f1f3f4] px-6 py-3 pr-12 text-[#5f6368] placeholder:text-[#5f6368]"
           type="text"
-          placeholder="Search by text or content..."
+          placeholder="Search Your Notes..."
           value={searchQuery}
-          onChange={(event) => {
-            setSearchQuery(event.target.value);
-          }}
-          required
-        ></input>
-        <button
-          type="button"
-          onClick={() => {
-            setSearchQuery("");
-            onClose();
-          }}
-        >
-          Close
-        </button>
+          onChange={(event) => setSearchQuery(event.target.value)}
+        />
+
+        {searchQuery && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-xl leading-none text-[#5f6368]"
+            onClick={() => setSearchQuery("")}
+          >
+            ×
+          </button>
+        )}
       </div>
-      {searchQuery.trim() !== "" && (
-        <div className="notes-section">
-          <SortDropdown
-            sortOrder={searchSortOrder}
-            onSortChange={setSearchSortOrder}
-          />
-          {searchedNotes.length > 0 ? (
-            <NotesList
-              notes={searchedNotes}
-            />
-          ) : (
-            <p className="no-search-results">No Matching Results Found</p>
-          )}
-        </div>
-      )}
     </>
   );
 }

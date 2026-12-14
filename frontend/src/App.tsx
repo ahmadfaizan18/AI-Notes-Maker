@@ -6,19 +6,20 @@ import sortNotes from "./utils/sortNotes";
 import "./App.css";
 import { useNotesStore } from "./stores/useNotesStore";
 import Navbar from "../components/Navbar.tsx";
+import SearchResults from "../components/SearchResults";
 
 export default function App() {
   const notes = useNotesStore((state) => state.notes);
   const loading = useNotesStore((state) => state.loading);
   const error = useNotesStore((state) => state.error);
   const fetchNotes = useNotesStore((state) => state.fetchNotes);
+  const searchQuery = useNotesStore((state) => state.searchQuery);
 
   useEffect(() => {
     void fetchNotes();
   }, [fetchNotes]);
   const [showNotes, setShowNotes] = useState(false);
   const [showCreateNote, setShowCreateNote] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "updated">(
     "newest",
   );
@@ -51,14 +52,11 @@ export default function App() {
 
   return (
     <>
-      <Navbar
-        showSearch={showSearch}
-        onSearchClick={() => setShowSearch(true)}
-        onSearchClose={() => setShowSearch(false)}
-      />
+      <Navbar/>
 
       {loading && <p>Loading notes...</p>}
       {error && <p className="fetch-error">{error}</p>}
+      {searchQuery.trim() !== "" && !loading && !error && <SearchResults />}
 
       <div className="main-buttons">
         {showCreateNote ? (
