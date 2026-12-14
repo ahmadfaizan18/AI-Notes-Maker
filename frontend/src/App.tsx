@@ -4,7 +4,6 @@ import NotesList from "../components/NotesList";
 import SortDropdown from "../components/SortDropdown.tsx";
 import sortNotes from "./utils/sortNotes";
 import "./App.css";
-import SearchNotes from "../components/SearchNotes";
 import { useNotesStore } from "./stores/useNotesStore";
 import Navbar from "../components/Navbar.tsx";
 
@@ -12,11 +11,6 @@ export default function App() {
   const notes = useNotesStore((state) => state.notes);
   const loading = useNotesStore((state) => state.loading);
   const error = useNotesStore((state) => state.error);
-  const createNote = useNotesStore((state) => state.createNote);
-  // const editNote = useNotesStore((state) => state.editNote);
-  // const removeNote = useNotesStore((state) => state.removeNote);
-  // const deletingId = useNotesStore((state) => state.deletingId);
-  // const deleteError = useNotesStore((state) => state.deleteError);
   const fetchNotes = useNotesStore((state) => state.fetchNotes);
 
   useEffect(() => {
@@ -37,9 +31,7 @@ export default function App() {
     return sortNotes(notesCopy, sortOrder);
   }, [notes, sortOrder]);
 
-  const handleNoteCreated = async (title: string, content: string) => {
-    const note = await createNote(title, content);
-
+  const handleNoteSaved = () => {
     setShowCreateNote(false);
     setSavedMessage("Note Created Succesfully!");
 
@@ -47,24 +39,11 @@ export default function App() {
     successTimer.current = setTimeout(() => {
       setSavedMessage("");
     }, 10000);
-    return note;
   };
 
   const viewNotes = () => {
     setShowNotes((prev) => !prev);
   };
-
-  // const handleDeleteANote = async (id: number) => {
-  //   await removeNote(id);
-  // };
-
-  // const handleEditANote = async (
-  //   id: number,
-  //   title: string,
-  //   content: string,
-  // ) => {
-  //   return editNote(id, title, content);
-  // };
 
   const showCreateNoteFunc = () => {
     setShowCreateNote((prev) => !prev);
@@ -72,17 +51,18 @@ export default function App() {
 
   return (
     <>
-      <Navbar onSearchClick={() => setShowSearch((prev) => !prev)} />
+      <Navbar
+        showSearch={showSearch}
+        onSearchClick={() => setShowSearch(true)}
+        onSearchClose={() => setShowSearch(false)}
+      />
 
       {loading && <p>Loading notes...</p>}
       {error && <p className="fetch-error">{error}</p>}
 
       <div className="main-buttons">
         {showCreateNote ? (
-          <CreateNote
-            onNoteCreated={handleNoteCreated}
-            onCancel={showCreateNoteFunc}
-          />
+          <CreateNote onSaved={handleNoteSaved} onCancel={showCreateNoteFunc} />
         ) : (
           <button className="create-note-btn" onClick={showCreateNoteFunc}>
             Create A Note!
@@ -92,27 +72,13 @@ export default function App() {
         {showNotes && (
           <div className="notes-section">
             <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
-            <NotesList
-              notes={sortedNotes}
-            />
+            <NotesList notes={sortedNotes} />
           </div>
         )}
 
         <button className="view-notes-btn" onClick={viewNotes}>
           {showNotes ? "Close" : "View Your Notes"}
         </button>
-        {showSearch ? (
-          <SearchNotes
-            onClose={() => setShowSearch(false)}
-          />
-        ) : (
-          <button
-            className="search-notes-btn"
-            onClick={() => setShowSearch((prev) => !prev)}
-          >
-            Search...
-          </button>
-        )}
       </div>
     </>
   );

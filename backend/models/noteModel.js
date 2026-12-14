@@ -2,7 +2,7 @@ const pool = require("../config/db");
 
 const getAllNotes = async () => {
   const result = await pool.query(`SELECT
-    n.id,n.title,
+    n.id,n.title,n.content,
     CASE
       WHEN c.id IS NOT NULL
       THEN json_build_object('id',c.id,'name',c.name) ELSE NULL END AS Category,

@@ -1,3 +1,10 @@
-.navbar{
-    display: flex;
+.navbar {
+    margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.navbar h1 {
+  margin: 0;
 }

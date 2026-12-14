@@ -1,13 +1,15 @@
 import { useState } from "react";
-import type { Note } from "../types/Note";
+// import type { Note } from "../types/Note";
+import { useNotesStore } from "../src/stores/useNotesStore";
 import "./CreateNote.css";
 
 interface CreateNoteProps {
-  onNoteCreated: (title: string, content: string) => Promise<Note>;
+  onSaved: () => void;
   onCancel: () => void;
 }
 
-const CreateNote = ({ onNoteCreated, onCancel }: CreateNoteProps) => {
+const CreateNote = ({ onSaved, onCancel }: CreateNoteProps) => {
+  const createNote = useNotesStore((state) => state.createNote);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
@@ -17,7 +19,8 @@ const CreateNote = ({ onNoteCreated, onCancel }: CreateNoteProps) => {
     event.preventDefault();
     setLoading(true);
     try {
-      await onNoteCreated(title, content);
+      await createNote(title, content);
+      onSaved();
       setTitle("");
       setContent("");
       //setLoading(false);
