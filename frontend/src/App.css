@@ -110,6 +110,22 @@
   animation: successFadeIn 0.3s ease-in-out;
 }
 
+.warning-message {
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 15px auto;
+  padding: 12px 24px;
+  background-color: #fff7e6;
+  color: #8a4b08;
+  border: 1px solid #f5d08a;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  animation: successFadeIn 0.3s ease-in-out;
+}
+
 @keyframes successFadeIn {
   from {
     opacity: 0;

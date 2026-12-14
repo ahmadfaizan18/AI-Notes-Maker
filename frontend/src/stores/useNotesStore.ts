@@ -1,11 +1,17 @@
 import { create } from "zustand";
-import type { Note } from "../../types/Note";
+import type { Note, NoteCategory, NoteTag } from "../../types/Note";
 import {
   getNotes,
   postNote,
+  addTagsToNote,
   patchNote,
   deleteNote,
 } from "../services/noteService";
+
+interface CreateNoteResult {
+  note: Note;
+  warning?: string;
+}
 
 interface NotesStoreState {
   notes: Note[];
@@ -14,7 +20,12 @@ interface NotesStoreState {
   deletingId: number | null;
   deleteError: string | null;
   fetchNotes: () => Promise<void>;
-  createNote: (title: string, content: string) => Promise<Note>;
+  createNote: (
+    title: string,
+    content: string,
+    category: NoteCategory | null,
+    tags: NoteTag[],
+  ) => Promise<CreateNoteResult>;
   editNote: (id: number, title: string, content: string) => Promise<Note>;
   removeNote: (id: number) => Promise<void>;
   searchQuery: string;
@@ -41,14 +52,36 @@ export const useNotesStore = create<NotesStoreState>((set) => ({
     }
   },
 
-  createNote: async (title, content) => {
-    const note = await postNote(title, content);
+  createNote: async (title, content, category, tags) => {
+    const createdNote = await postNote(title, content, category?.id ?? null);
+    let warning: string | undefined;
+    let fallbackNote: Note = { ...createdNote, category, tags: [] };
 
     set((state) => ({
-      notes: [...state.notes, note],
+      notes: [...state.notes.filter((note) => note.id !== createdNote.id), fallbackNote],
     }));
 
-    return note;
+    if (tags.length > 0) {
+      try {
+        await addTagsToNote(createdNote.id, tags.map((tag) => tag.id));
+        fallbackNote = { ...fallbackNote, tags };
+      } catch (error) {
+        console.error(error);
+        warning = "The note was created, but its selected tags could not be added.";
+      }
+    }
+
+    try {
+      const notes = await getNotes();
+      set({ notes });
+      return {
+        note: notes.find((note) => note.id === createdNote.id) ?? fallbackNote,
+        warning,
+      };
+    } catch (error) {
+      console.error(error);
+      return { note: fallbackNote, warning };
+    }
   },
 
   editNote: async (id, title, content) => {

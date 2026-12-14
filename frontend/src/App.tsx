@@ -24,6 +24,7 @@ export default function App() {
     "newest",
   );
   const [savedMessage, setSavedMessage] = useState("");
+  const [savedMessageIsWarning, setSavedMessageIsWarning] = useState(false);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sortedNotes = useMemo(() => {
@@ -32,9 +33,10 @@ export default function App() {
     return sortNotes(notesCopy, sortOrder);
   }, [notes, sortOrder]);
 
-  const handleNoteSaved = () => {
+  const handleNoteSaved = (warning?: string) => {
     setShowCreateNote(false);
-    setSavedMessage("Note Created Succesfully!");
+    setSavedMessage(warning ?? "Note created successfully!");
+    setSavedMessageIsWarning(Boolean(warning));
 
     if (successTimer.current !== null) clearTimeout(successTimer.current);
     successTimer.current = setTimeout(() => {
@@ -62,7 +64,11 @@ export default function App() {
             Create A Note!
           </button>
         )}
-        {savedMessage && <p className="success-message">{savedMessage}</p>}
+        {savedMessage && (
+          <p className={savedMessageIsWarning ? "warning-message" : "success-message"}>
+            {savedMessage}
+          </p>
+        )}
           <div className="notes-section">
             <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
             <NotesList notes={sortedNotes} />
