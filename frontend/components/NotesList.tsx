@@ -2,6 +2,8 @@ import { useNotesStore } from "../src/stores/useNotesStore";
 import { useState } from "react";
 import type { Note } from "../types/Note";
 import "./NotesList.css";
+import NoteCard from "./NoteCard";
+import NoteDetailsCard from "./NoteDetailsCard";
 interface NotesListProps {
   notes: Note[];
 }
@@ -11,13 +13,13 @@ const NotesList = ({ notes }: NotesListProps) => {
   const deletingId = useNotesStore((state) => state.deletingId);
   const onNoteEdit = useNotesStore((state) => state.editNote);
   const deleteError = useNotesStore((state) => state.deleteError);
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
   const [savingNoteId, setSavingNoteId] = useState<number | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
-  //const [editCancel,setEditCancel]=useState(false)
 
   const handleEditClick = (note: Note) => {
     setEditingNoteId(note.id);
@@ -40,16 +42,15 @@ const NotesList = ({ notes }: NotesListProps) => {
     }
   };
 
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleString();
-  };
-
   return notes.length === 0 ? (
     <p>You don't have any notes yet!</p>
   ) : (
     <div className="notes-list">
       {notes.map((note) => (
-        <div key={note.id} className="note">
+        <div
+          key={note.id}
+          className={editingNoteId === note.id ? "note" : "mb-5"}
+        >
           {editingNoteId === note.id ? (
             <>
               <input
@@ -78,13 +79,7 @@ const NotesList = ({ notes }: NotesListProps) => {
               {editError && <p className="edit-error">{editError}</p>}
             </>
           ) : (
-            <>
-              <h2>{note.title}</h2>
-              <p>{note.content}</p>
-              <small>Created: {formatDate(note.created_at)}</small>
-              <br />
-              <small> Updated: {formatDate(note.updated_at)}</small>
-            </>
+            <NoteCard note={note} onSelect={setSelectedNote} />
           )}
           <div>
             {editingNoteId !== note.id && (
@@ -106,6 +101,12 @@ const NotesList = ({ notes }: NotesListProps) => {
           </div>
         </div>
       ))}
+      {selectedNote && (
+        <NoteDetailsCard
+          note={selectedNote}
+          onClose={() => setSelectedNote(null)}
+        />
+      )}
     </div>
   );
 };

@@ -2,7 +2,7 @@ const pool = require("../config/db");
 
 const getAllNotes = async () => {
   const result = await pool.query(`SELECT
-    n.id,n.title,n.content,
+    n.id,n.title,n.content,n.created_at, n.updated_at,
     CASE
       WHEN c.id IS NOT NULL
       THEN json_build_object('id',c.id,'name',c.name) ELSE NULL END AS Category,
@@ -12,7 +12,7 @@ const getAllNotes = async () => {
     LEFT JOIN categories c ON n.category_id = c.id
     LEFT JOIN note_tags nt ON n.id = nt.note_id
     LEFT JOIN tags t ON nt.tag_id = t.id
-    GROUP BY n.id, n.title, c.id
+    GROUP BY n.id, n.title, c.id, n.created_at, n.updated_at
     ORDER BY n.id`);
 
   return result.rows;

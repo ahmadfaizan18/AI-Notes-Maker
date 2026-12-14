@@ -18,7 +18,7 @@ export default function App() {
   useEffect(() => {
     void fetchNotes();
   }, [fetchNotes]);
-  const [showNotes, setShowNotes] = useState(false);
+
   const [showCreateNote, setShowCreateNote] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "updated">(
     "newest",
@@ -42,10 +42,6 @@ export default function App() {
     }, 10000);
   };
 
-  const viewNotes = () => {
-    setShowNotes((prev) => !prev);
-  };
-
   const showCreateNoteFunc = () => {
     setShowCreateNote((prev) => !prev);
   };
@@ -67,16 +63,10 @@ export default function App() {
           </button>
         )}
         {savedMessage && <p className="success-message">{savedMessage}</p>}
-        {showNotes && (
           <div className="notes-section">
             <SortDropdown sortOrder={sortOrder} onSortChange={setSortOrder} />
             <NotesList notes={sortedNotes} />
           </div>
-        )}
-
-        <button className="view-notes-btn" onClick={viewNotes}>
-          {showNotes ? "Close" : "View Your Notes"}
-        </button>
       </div>
     </>
   );
